@@ -63,24 +63,6 @@ drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '
 drop.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(f); });
 $('[data-file]').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ''; });
 
-$('[data-linkform]').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const link = $('#cardlink').value.trim();
-  if (!link) return;
-  showError('card');
-  setReading(true, null, 'Opening your link…');
-  try {
-    const r = await fetch('/api/read-card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link }) });
-    const data = await r.json();
-    if (!r.ok) throw new Error(r.status === 501 ? 'Links can’t be read on this server yet. Upload the screenshot instead.' : data.error);
-    state.cardHash = data.hash;
-    fillCard(data.traits, 'Here’s what we read. Fix anything that’s off.');
-  } catch (err) {
-    setReading(false);
-    showError('card', err.message);
-  }
-});
-
 async function readFile(file) {
   if (!/^image\//.test(file.type)) return showError('card', 'That file isn’t an image. Upload a PNG or JPG screenshot.');
   showError('card');

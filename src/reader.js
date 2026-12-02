@@ -1,7 +1,4 @@
-// Reads an Audio Twin card image with Claude's vision API, and resolves
-// share links to the card image behind them.
-import dns from 'node:dns/promises';
-import net from 'node:net';
+// Reads an Audio Twin card image with Claude's vision API.
 import { canonTraits, prettyJoined } from './match.js';
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
@@ -29,7 +26,7 @@ export async function readCardImage(buffer, mediaType) {
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 300,
+      max_tokens: 1000,
       messages: [{
         role: 'user',
         content: [
@@ -56,48 +53,4 @@ export async function readCardImage(buffer, mediaType) {
     listen: t.listen,
     joined: prettyJoined(t.joined),
   };
-}
-
-function isPrivateIp(ip) {
-  if (net.isIPv6(ip)) {
-    const l = ip.toLowerCase();
-    return l === '::1' || l.startsWith('fc') || l.startsWith('fd') || l.startsWith('fe80') || l.startsWith('::ffff:127.') || l === '::';
-  }
-  const [a, b] = ip.split('.').map(Number);
-  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254)
-    || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
-}
-
-async function safeFetch(rawUrl, accept) {
-  const url = new URL(rawUrl);
-  if (!['http:', 'https:'].includes(url.protocol)) throw Object.assign(new Error('Only web links work here'), { status: 400 });
-  const { address } = await dns.lookup(url.hostname);
-  if (isPrivateIp(address)) throw Object.assign(new Error('That link can’t be opened'), { status: 400 });
-  const res = await fetch(url, {
-    headers: { accept, 'user-agent': 'Mozilla/5.0 (compatible; twinline/1.0)' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) throw Object.assign(new Error(`Link returned ${res.status}`), { status: 400 });
-  return res;
-}
-
-// A share link points at a web page; the card is its og:image.
-export async function fetchCardFromLink(link) {
-  let res = await safeFetch(link, 'text/html,image/*');
-  let type = (res.headers.get('content-type') || '').split(';')[0];
-  if (!type.startsWith('image/')) {
-    const html = (await res.text()).slice(0, 500_000);
-    const m = html.match(/<meta[^>]+(?:property|name)=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i)
-      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:image["']/i);
-    if (!m) throw Object.assign(new Error('No card image found behind that link — upload the screenshot instead'), { status: 422 });
-    res = await safeFetch(new URL(m[1].replace(/&amp;/g, '&'), res.url).toString(), 'image/*');
-    type = (res.headers.get('content-type') || '').split(';')[0];
-  }
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(type)) {
-    throw Object.assign(new Error('That link isn’t an image we can read'), { status: 422 });
-  }
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > 8 * 1024 * 1024) throw Object.assign(new Error('Image too large'), { status: 413 });
-  return { buffer: buf, mediaType: type };
 }

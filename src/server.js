@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, hydrate } from './db.js';
 import { canonTraits, fit, pickTwin, linkStrength, prettyJoined, MIN_FIT, norm } from './match.js';
-import { readCardImage, readerAvailable, fetchCardFromLink } from './reader.js';
+import { readCardImage, readerAvailable } from './reader.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -133,10 +133,8 @@ export function createApp({ db = openDb() } = {}) {
   });
 
   app.post('/api/read-card', limit('read', 12, 60_000), upload.single('card'), wrap(async (req, res) => {
-    let img;
-    if (req.file) img = { buffer: req.file.buffer, mediaType: req.file.mimetype };
-    else if (req.body?.link) img = await fetchCardFromLink(String(req.body.link));
-    else return res.status(400).json({ error: 'Upload your card screenshot or paste its link' });
+    if (!req.file) return res.status(400).json({ error: 'Upload your card screenshot' });
+    const img = { buffer: req.file.buffer, mediaType: req.file.mimetype };
     const traits = await readCardImage(img.buffer, img.mediaType);
     if (!traits.isTwinCard) return res.status(422).json({ error: 'That doesn’t look like an Audio Twin card. Try the one with “My Audio Twin” at the top.' });
     res.json({ traits, hash: crypto.createHash('sha256').update(img.buffer).digest('hex') });

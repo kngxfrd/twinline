@@ -175,15 +175,12 @@ main { flex: 1; display: grid; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 
 .drop:hover, .drop.over { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, var(--char)); }
 .drop-big { font-size: 1.2rem; }
 .drop-small { color: var(--muted); font-size: var(--s-1); }
-.linkform { margin: 1.5rem 0 .5rem; text-align: left; }
-.linkform label { display: block; color: var(--muted); font-size: var(--s-1); margin-bottom: .4rem; }
-.row { display: flex; gap: .5rem; }
 input, select { font: inherit; color: inherit; }
-.row input, .social input, .artists input {
+.social input, .artists input {
   flex: 1; min-width: 0; background: var(--char-2); border: 1.5px solid var(--line); border-radius: 16px;
   padding: .9rem 1rem; color: var(--ink); font-size: 1rem;
 }
-.row input:focus, .social input:focus, .artists input:focus { outline: none; border-color: var(--ink); }
+.social input:focus, .artists input:focus { outline: none; border-color: var(--ink); }
 ::placeholder { color: color-mix(in oklab, var(--ink) 38%, var(--char)); }
 
 .reading { display: grid; justify-items: center; gap: 1rem; margin-top: 1rem; }

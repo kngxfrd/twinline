@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Find the person behind your Audio Twin card",
   "scripts": {
-    "start": "node --no-warnings src/server.js",
+    "start": "node --no-warnings --env-file-if-exists=.env src/server.js",
     "test": "node --no-warnings --test test/*.test.js"
   },
   "author": "",
@@ -14,6 +14,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.13"
   }
 }
