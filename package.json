@@ -1,0 +1,19 @@
+{
+  "name": "twinline",
+  "version": "1.0.0",
+  "description": "Find the person behind your Audio Twin card",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  }
+}

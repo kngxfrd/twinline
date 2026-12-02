@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>twinline — meet the person on your audio twin card</title>
+<meta name="description" content="Upload your Audio Twin card from this year's Wrapped and we'll link you to the real person it describes.">
+<meta name="theme-color" content="#1D1C1F">
+<link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="twinline home">
+    <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true"><circle cx="13" cy="12" r="10"/><circle cx="31" cy="12" r="10"/></svg>
+    twinline
+  </a>
+  <ol class="progress" aria-label="Progress" hidden>
+    <li></li><li></li><li></li>
+  </ol>
+</header>
+
+<main id="app">
+
+  <!-- ===== Landing ===== -->
+  <section class="screen" data-screen="home">
+    <div class="split">
+      <div class="aura">
+        <div class="aura-inner">
+          <h1 class="display">Your audio twin is a real person</h1>
+          <p class="lede">Wrapped told you where they live, how old they are and their star sign. Upload the card and we’ll find them.</p>
+          <button class="pill" data-go="card">Find my twin</button>
+          <button class="ghost" data-action="resume" hidden>Open my twin</button>
+          <p class="count" data-stat hidden></p>
+        </div>
+      </div>
+      <aside class="how">
+        <h2 class="h3">How it works</h2>
+        <ol class="steps">
+          <li><p><b>Upload your card.</b> The one that says “My Audio Twin” at the top. We read the details off it.</p></li>
+          <li><p><b>Fill in the same card about you.</b> Your twin’s card describes you, so this is how they find you.</p></li>
+          <li><p><b>Add your handles.</b> Only the person you’re linked with sees them.</p></li>
+        </ol>
+        <p class="fine">We keep the details printed on your card, never the image. Delete everything any time from your link.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== Step 1: their card ===== -->
+  <section class="screen" data-screen="card" hidden>
+    <div class="frame">
+      <p class="step">Step 1 of 3</p>
+      <h2 class="title">Show us your twin’s card</h2>
+
+      <div class="upload" data-upload>
+        <label class="drop" tabindex="0">
+          <input type="file" accept="image/png,image/jpeg,image/webp" data-file hidden>
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="24" cy="32" r="16"/><circle cx="40" cy="32" r="16"/></svg>
+          <span class="drop-big">Upload the screenshot</span>
+          <span class="drop-small">or drop it here</span>
+        </label>
+        <form class="linkform" data-linkform>
+          <label for="cardlink">Or paste the share link</label>
+          <div class="row">
+            <input id="cardlink" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
+            <button class="pill small" type="submit">Read</button>
+          </div>
+        </form>
+        <button class="textlink" data-action="manual">Type the details in instead</button>
+      </div>
+
+      <div class="reading" data-reading hidden>
+        <div class="scan"><img alt="" data-preview><span></span></div>
+        <p data-reading-text>Reading your card…</p>
+      </div>
+
+      <form class="twincard" data-cardform hidden>
+        <p class="note" data-cardnote>Here’s what we read. Fix anything that’s off.</p>
+        <div class="tc">
+          <h3 class="tc-head">My Audio Twin</h3>
+          <label class="tc-label" for="c-place">Located close to:</label>
+          <input class="tc-place" id="c-place" name="place" placeholder="City, Country" required autocomplete="off">
+          <div class="tc-grid">
+            <div><label class="tc-label" for="c-age">Age</label><input class="tc-val" id="c-age" name="age" type="number" min="13" max="99" inputmode="numeric" placeholder="?" required></div>
+            <div><label class="tc-label" for="c-sign">Star sign</label><select class="tc-val" id="c-sign" name="sign" required data-signs></select></div>
+            <div><label class="tc-label" for="c-listen">Usually listens</label><select class="tc-val" id="c-listen" name="listen" data-listen></select></div>
+            <div><label class="tc-label" for="c-month">Joined Spotify</label>
+              <div class="joined"><select class="tc-val" id="c-month" name="month" data-months aria-label="Month joined"></select><input class="tc-val" name="year" type="number" min="2006" max="2030" inputmode="numeric" placeholder="Year" aria-label="Year joined"></div>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="pill" type="submit">That’s my twin’s card</button>
+          <button class="ghost" type="button" data-action="reupload">Use a different card</button>
+        </div>
+      </form>
+      <p class="error" role="alert" data-error="card"></p>
+    </div>
+  </section>
+
+  <!-- ===== Step 2: you ===== -->
+  <section class="screen violet" data-screen="me" hidden>
+    <div class="frame">
+      <p class="step">Step 2 of 3</p>
+      <h2 class="title">Now the card your twin got</h2>
+      <p class="sub">Their card describes you. Fill it in the way Wrapped would, so the right person lands on you.</p>
+      <form class="twincard" data-meform>
+        <div class="tc">
+          <h3 class="tc-head">Me, on their card</h3>
+          <label class="tc-label" for="m-place">Located close to:</label>
+          <input class="tc-place" id="m-place" name="place" placeholder="Accra, Ghana" required autocomplete="off">
+          <p class="hint">The nearest big city, the way Wrapped writes it.</p>
+          <div class="tc-grid">
+            <div><label class="tc-label" for="m-age">Age</label><input class="tc-val" id="m-age" name="age" type="number" min="18" max="99" inputmode="numeric" placeholder="?" required></div>
+            <div><label class="tc-label" for="m-sign">Star sign</label><select class="tc-val" id="m-sign" name="sign" required data-signs></select></div>
+            <div><label class="tc-label" for="m-listen">Usually listens</label><select class="tc-val" id="m-listen" name="listen" data-listen></select></div>
+            <div><label class="tc-label" for="m-month">Joined Spotify</label>
+              <div class="joined"><select class="tc-val" id="m-month" name="month" data-months aria-label="Month joined"></select><input class="tc-val" name="year" type="number" min="2006" max="2030" inputmode="numeric" placeholder="Year" aria-label="Year joined"></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint center">Not sure when you listen or joined? Leave them blank. Place, age and sign do most of the work.</p>
+
+        <div class="artists">
+          <label for="artist-in">Your top artists <span>up to 5, optional</span></label>
+          <ul class="chips" data-chips></ul>
+          <input id="artist-in" placeholder="Type an artist, press enter" autocomplete="off" data-artist-in>
+          <p class="hint">Shared artists show up on your twin’s card.</p>
+        </div>
+        <div class="actions"><button class="pill" type="submit">Next</button></div>
+      </form>
+      <p class="error" role="alert" data-error="me"></p>
+    </div>
+  </section>
+
+  <!-- ===== Step 3: contact ===== -->
+  <section class="screen" data-screen="contact" hidden>
+    <div class="frame">
+      <p class="step">Step 3 of 3</p>
+      <h2 class="title">Where can your twin reach you?</h2>
+      <p class="sub">Add one or more. Only the person you’re linked with sees these.</p>
+      <form class="socials" data-socialform>
+        <label class="social"><span>Instagram</span><input name="instagram" placeholder="@handle" autocomplete="off" autocapitalize="none"></label>
+        <label class="social"><span>X</span><input name="x" placeholder="@handle" autocomplete="off" autocapitalize="none"></label>
+        <label class="social"><span>TikTok</span><input name="tiktok" placeholder="@handle" autocomplete="off" autocapitalize="none"></label>
+        <label class="social"><span>Snapchat</span><input name="snapchat" placeholder="username" autocomplete="off" autocapitalize="none"></label>
+        <label class="social"><span>WhatsApp</span><input name="whatsapp" type="tel" placeholder="+233 24 123 4567" autocomplete="tel"></label>
+        <label class="check"><input type="checkbox" name="adult" required><span>I’m 18 or older and I’m fine with my twin seeing these.</span></label>
+        <div class="actions"><button class="pill" type="submit">Find my twin</button></div>
+      </form>
+      <p class="error" role="alert" data-error="contact"></p>
+    </div>
+  </section>
+
+  <!-- ===== Searching ===== -->
+  <section class="screen" data-screen="search" hidden>
+    <div class="aura tall">
+      <div class="aura-inner">
+        <p class="display sm">Checking every card for yours</p>
+        <p class="lede">Middle seat, sorry.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section class="screen" data-screen="result" hidden>
+    <div class="result" data-result></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Independent project. Not affiliated with any streaming service.</p>
+  <button class="textlink" data-action="delete" hidden>Delete my data</button>
+</footer>
+
+<template id="tpl-found">
+  <div class="reveal">
+    <p class="step center" data-kicker>Your audio twin</p>
+    <article class="holo" data-card>
+      <div class="holo-strip"><span>Audio twin</span><span data-score></span></div>
+      <div class="holo-body">
+        <h2 class="holo-name" data-name></h2>
+        <p class="holo-mutual" data-mutual hidden>Your cards point at each other</p>
+        <hr>
+        <dl class="holo-stats" data-stats></dl>
+        <div class="holo-artists" data-shared hidden><p>You both play</p><ul></ul></div>
+      </div>
+    </article>
+    <div class="reach" data-reach></div>
+    <button class="ghost" data-action="skip">Not them? Find someone else</button>
+  </div>
+</template>
+
+<template id="tpl-waiting">
+  <div class="aura tall">
+    <div class="aura-inner">
+      <p class="display sm">Your seat’s booked. Your twin hasn’t boarded yet.</p>
+      <p class="lede">We link you the moment their card comes in. This link is the only way back, so keep it.</p>
+      <div class="keep"><input readonly data-mylink aria-label="Your personal link"><button class="pill small" data-action="copy">Copy</button></div>
+      <button class="ghost" data-action="share">Send it to yourself</button>
+    </div>
+  </div>
+</template>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
