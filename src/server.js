@@ -46,7 +46,6 @@ export function createApp({ db = openDb() } = {}) {
     skips: db.prepare('SELECT skipped_id FROM skips WHERE profile_id = ?'),
     addSkip: db.prepare('INSERT OR IGNORE INTO skips (profile_id, skipped_id) VALUES (?, ?)'),
     del: db.prepare('DELETE FROM profiles WHERE id = ?'),
-    stats: db.prepare('SELECT COUNT(*) AS people, SUM(twin_id IS NOT NULL) AS linked FROM profiles'),
   };
 
   const pool = () => q.all.all().map(hydrate);
@@ -126,11 +125,6 @@ export function createApp({ db = openDb() } = {}) {
 
   // ---- routes ----------------------------------------------------------------
   app.get('/api/config', (_req, res) => res.json({ serverReader: readerAvailable() }));
-
-  app.get('/api/stats', (_req, res) => {
-    const s = q.stats.get();
-    res.json({ people: s.people || 0, linked: s.linked || 0 });
-  });
 
   app.post('/api/read-card', limit('read', 12, 60_000), upload.single('card'), wrap(async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Upload your card screenshot' });

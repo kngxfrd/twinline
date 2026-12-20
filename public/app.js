@@ -23,9 +23,6 @@ for (const sel of $$('[data-listen]')) sel.innerHTML = `<option value="">Not sur
 for (const sel of $$('[data-months]')) sel.innerHTML = `<option value="">Month</option>${MONTHS.map((m) => `<option>${m}</option>`).join('')}`;
 
 fetch('/api/config').then((r) => r.json()).then((c) => { state.config = c; }).catch(() => {});
-fetch('/api/stats').then((r) => r.json()).then(({ people }) => {
-  if (people >= 10) { const el = $('[data-stat]'); el.textContent = `${people.toLocaleString()} cards in so far`; el.hidden = false; }
-}).catch(() => {});
 
 // ---------- navigation ---------------------------------------------------------
 const ORDER = ['card', 'me', 'contact'];
